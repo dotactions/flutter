@@ -80,6 +80,22 @@ jobs:
       - name: Assert lower bound was installed
         run: flutter --version | grep -F "Flutter 3.47.1 "
 
+  test-setup-linux-native-deps:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: ./setup
+        with:
+          working-directory: "tests/fixtures"
+          linux-native-deps: true
+      - name: Assert native-asset toolchain is installed
+        run: |
+          pkg-config --cflags gtk+-3.0 x11 xi > /dev/null
+          command -v clang++
+
   test-matrix:
     runs-on: ubuntu-latest
     steps:

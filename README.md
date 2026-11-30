@@ -105,6 +105,7 @@ Installs the Flutter SDK and runs `flutter pub get`.
 | `channel`           | Flutter release channel                                                     | No       | `"stable"` |
 | `cache`             | Cache Flutter SDK artifacts                                                 | No       | `"true"`   |
 | `working-directory` | Directory containing `pubspec.yaml`                                         | No       | `"."`      |
+| `linux-native-deps` | Install the Linux toolchain and GTK/X11/Xi headers that native-asset build hooks need. Skipped on non-Linux runners | No | `"false"` |
 
 #### Usage
 
@@ -112,6 +113,17 @@ Installs the Flutter SDK and runs `flutter pub get`.
 - uses: dotactions/flutter/setup@v0.1
 - run: flutter analyze
 ```
+
+Packages with native code built by Dart build hooks (native assets, e.g. `window_manager` ≥ 0.6.0) compile it during `flutter test` too. Pass `linux-native-deps: true` before running tests on Linux:
+
+```yaml
+- uses: dotactions/flutter/setup@v0.1
+  with:
+      linux-native-deps: true
+- run: flutter test
+```
+
+The package list lives in `setup/scripts/install-linux-deps.sh` and is shared with the `build` action's Linux target and the `test` job of `ci.yml`.
 
 ### Verify Generated Files (`verify-generated`)
 

@@ -18,6 +18,10 @@ inputs:
     description: "Directory containing pubspec.yaml"
     required: false
     default: "."
+  linux-native-deps:
+    description: "Install the Linux toolchain and GTK/X11 headers that native-asset build hooks need (ignored on non-Linux runners)"
+    required: false
+    default: "false"
 
 runs:
   using: "composite"
@@ -36,6 +40,11 @@ runs:
         flutter-version: ${{ steps.version.outputs.version }}
         channel: ${{ inputs.channel }}
         cache: ${{ inputs.cache == 'true' }}
+
+    - name: Install Linux dependencies
+      if: inputs.linux-native-deps == 'true' && runner.os == 'Linux'
+      shell: bash
+      run: bash "${{ github.action_path }}/scripts/install-linux-deps.sh"
 
     - name: Install Dart dependencies
       shell: bash

@@ -119,6 +119,8 @@ jobs:
         with:
           flutter-version: ${{ inputs.flutter-version }}
           working-directory: ${{ inputs.working-directory }}
+          # why: native-asset build hooks (e.g. window_manager -> cnativeapi) compile C++ during flutter test
+          linux-native-deps: true
       - run: |
           args=("--concurrency=$CONCURRENCY")
           if [ "$COVERAGE" = "true" ]; then args+=(--coverage); fi
