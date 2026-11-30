@@ -21,6 +21,11 @@ on:
         required: false
         type: string
         default: "."
+      linux-packages:
+        description: "Space-separated apt packages to install on Linux runners before builds"
+        required: false
+        type: string
+        default: ""
     secrets:
       token:
         description: "GitHub token with contents:write permission (defaults to github.token)"
@@ -84,6 +89,7 @@ jobs:
           target: ${{ matrix.target }}
           flutter-version: ${{ inputs.flutter-version }}
           working-directory: ${{ inputs.working-directory }}
+          linux-packages: ${{ inputs.linux-packages }}
       - name: Upload binary to release
         uses: svenstaro/upload-release-action@29e53e917877a24fad85510ded594ab3c9ca12de # v2.11.5
         with:

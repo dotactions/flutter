@@ -58,6 +58,11 @@ on:
         required: false
         type: boolean
         default: false
+      linux-packages:
+        description: "Space-separated apt packages to install on Linux runners before tests and builds"
+        required: false
+        type: string
+        default: ""
 
 permissions:
   contents: read
@@ -119,6 +124,7 @@ jobs:
         with:
           flutter-version: ${{ inputs.flutter-version }}
           working-directory: ${{ inputs.working-directory }}
+          linux-packages: ${{ inputs.linux-packages }}
       - run: |
           args=("--concurrency=$CONCURRENCY")
           if [ "$COVERAGE" = "true" ]; then args+=(--coverage); fi
@@ -210,6 +216,7 @@ jobs:
           flutter-version: ${{ inputs.flutter-version }}
           working-directory: ${{ inputs.working-directory }}
           build-mode: ${{ needs.setup-matrix.outputs.build-mode }}
+          linux-packages: ${{ inputs.linux-packages }}
       - name: Upload build artifact
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
