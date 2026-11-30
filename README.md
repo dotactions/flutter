@@ -66,6 +66,7 @@ Sets up Flutter, automatically resolves app metadata from `pubspec.yaml`, instal
 | `cache`             | Cache Flutter SDK artifacts                                                          | No       | `"true"`    |
 | `working-directory` | Directory containing `pubspec.yaml`                                                  | No       | `"."`       |
 | `build-mode`        | Build compilation mode: `debug`, `profile`, or `release`                             | No       | `"release"` |
+| `linux-packages`    | Space-separated apt packages to install on top of the linux target's defaults (ignored for other targets) | No | `""` |
 
 #### Outputs
 
@@ -105,6 +106,7 @@ Installs the Flutter SDK and runs `flutter pub get`.
 | `channel`           | Flutter release channel                                                     | No       | `"stable"` |
 | `cache`             | Cache Flutter SDK artifacts                                                 | No       | `"true"`   |
 | `working-directory` | Directory containing `pubspec.yaml`                                         | No       | `"."`      |
+| `linux-packages`    | Space-separated apt packages to install on Linux runners (skipped elsewhere) | No      | `""`       |
 
 #### Usage
 
@@ -112,6 +114,19 @@ Installs the Flutter SDK and runs `flutter pub get`.
 - uses: dotactions/flutter/setup@v0.1
 - run: flutter analyze
 ```
+
+#### Linux packages
+
+Packages whose native code is compiled by Dart build hooks (native assets) build it during `flutter test` too, not only `flutter build`. On a bare Linux runner that fails on missing headers. Install them with `linux-packages`, e.g. for `window_manager` ≥ 0.6:
+
+```yaml
+- uses: dotactions/flutter/setup@v0.1
+  with:
+      linux-packages: "pkg-config clang libgtk-3-dev libx11-dev libxi-dev"
+- run: flutter test
+```
+
+Names must be plain Debian package names (`a-z`, `0-9`, `.`, `+`, `-`), separated by spaces or newlines. Version pins (`pkg=1.0`), apt options and `.deb` paths are rejected. `ci.yml` and `cd.yml` pass the same input through to `setup` and `build`.
 
 ### Verify Generated Files (`verify-generated`)
 
@@ -240,6 +255,7 @@ environment:
 | `concurrency-tests` | Number of concurrent test runners                                           | No       | `4`     |
 | `coverage-report`   | Post coverage PR comment and status                                         | No       | `false` |
 | `verify-generated`  | Fail if `build_runner` output is stale or uncommitted                       | No       | `false` |
+| `linux-packages`    | Extra apt packages for the test job and Linux builds ([details](#linux-packages)) | No | `""`    |
 
 \* Provide either `targets` or both `pr-targets` and `push-targets`. An empty array (`'[]'`) skips the build job for that event, e.g. `pr-targets: '[]'` runs only analyze and tests on pull requests.
 
@@ -315,6 +331,7 @@ environment:
 | `tag`               | Target release tag (required unless triggered by a release or tag push)     | No       | `""`    |
 | `flutter-version`   | Flutter SDK version (empty reads `environment.flutter` from `pubspec.yaml`) | No       | `""`    |
 | `working-directory` | Directory containing `pubspec.yaml`                                         | No       | `"."`   |
+| `linux-packages`    | Extra apt packages for Linux builds ([details](#linux-packages))            | No       | `""`    |
 
 #### Secrets
 

@@ -18,6 +18,10 @@ inputs:
     description: "Directory containing pubspec.yaml"
     required: false
     default: "."
+  linux-packages:
+    description: "Space-separated apt packages to install on Linux runners"
+    required: false
+    default: ""
 
 runs:
   using: "composite"
@@ -36,6 +40,13 @@ runs:
         flutter-version: ${{ steps.version.outputs.version }}
         channel: ${{ inputs.channel }}
         cache: ${{ inputs.cache == 'true' }}
+
+    - name: Install Linux packages
+      if: inputs.linux-packages != '' && runner.os == 'Linux'
+      shell: bash
+      env:
+        LINUX_PACKAGES: ${{ inputs.linux-packages }}
+      run: bash "${{ github.action_path }}/scripts/install-linux-packages.sh"
 
     - name: Install Dart dependencies
       shell: bash
