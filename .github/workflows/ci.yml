@@ -63,6 +63,11 @@ on:
         required: false
         type: string
         default: ""
+      build-while-testing:
+        description: "Start builds after analysis instead of waiting for tests: faster, but wastes build minutes when tests fail"
+        required: false
+        type: boolean
+        default: false
 
 permissions:
   contents: read
@@ -193,18 +198,20 @@ jobs:
           informational-project: "true"
           informational-patch: "true"
 
+  # build is split in 2, only one of them can run at any time
+  # this is done to accommodate the build while testing because 'needs' array can't be dynamic
   build:
     name: Build (${{ matrix.target }} - ${{ needs.setup-matrix.outputs.build-mode }})
     needs: [setup-matrix, analyze, test]
     # why: GitHub fails a run whose matrix has no entries, so `[]` must skip the job instead
-    if: needs.setup-matrix.outputs.matrix != '[]'
+    if: ${{ !inputs.build-while-testing && needs.setup-matrix.outputs.matrix != '[]' }}
     runs-on: ${{ matrix.os }}
     timeout-minutes: 60
-    strategy:
+    strategy: &build-strategy
       fail-fast: false
       matrix:
         include: ${{ fromJson(needs.setup-matrix.outputs.matrix) }}
-    steps:
+    steps: &build-steps
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
       - name: Build App
         id: build
@@ -223,3 +230,12 @@ jobs:
           name: ${{ steps.build.outputs.artifact-name }}
           path: ${{ steps.build.outputs.artifact-path }}
           retention-days: 7
+
+  build-while-testing:
+    name: Build (${{ matrix.target }} - ${{ needs.setup-matrix.outputs.build-mode }})
+    needs: [setup-matrix, analyze]
+    if: ${{ inputs.build-while-testing && needs.setup-matrix.outputs.matrix != '[]' }}
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 60
+    strategy: *build-strategy
+    steps: *build-steps
