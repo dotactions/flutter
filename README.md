@@ -201,7 +201,7 @@ jobs:
 
 ### Flutter CI (`ci.yml`)
 
-Runs Flutter static analysis, unit tests, and cross-platform compilation across a specified list of targets. Builds start only after analysis and tests pass.
+Runs Flutter static analysis, unit tests, and cross-platform compilation across a specified list of targets. Builds start only after analysis and tests pass; with `build-while-testing: true` they wait for analysis only, which is faster but wastes build minutes when tests fail.
 
 With `coverage-report: true`, tests run with `--coverage`, the Test job uploads a `flutter-coverage` artifact (`lcov.info` with repo-relative paths), and a separate **Coverage report** job (the only job with write permissions, so the code under test never runs next to a write token) posts a coverage PR comment and `flutter` status via [getsentry/coverage-action](https://github.com/getsentry/coverage-action). The report is skipped on PRs from forks, whose token is read-only. Both checks are informational. Generated `*.g.dart` and `*.freezed.dart` files are always excluded.
 
@@ -255,6 +255,7 @@ environment:
 | `concurrency-tests` | Number of concurrent test runners                                           | No       | `4`     |
 | `coverage-report`   | Post coverage PR comment and status                                         | No       | `false` |
 | `verify-generated`  | Fail if `build_runner` output is stale or uncommitted                       | No       | `false` |
+| `build-while-testing` | Start builds after analysis, without waiting for tests                    | No       | `false` |
 | `linux-packages`    | Extra apt packages for the test job and Linux builds ([details](#linux-packages)) | No | `""`    |
 
 \* Provide either `targets` or both `pr-targets` and `push-targets`. An empty array (`'[]'`) skips the build job for that event, e.g. `pr-targets: '[]'` runs only analyze and tests on pull requests.
@@ -300,6 +301,7 @@ jobs:
 
             # coverage-report: true
             # verify-generated: true
+            # build-while-testing: ${{ github.event_name == 'pull_request' }}
 ```
 
 ### Flutter CD (`cd.yml`)
