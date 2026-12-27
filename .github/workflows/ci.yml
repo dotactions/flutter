@@ -197,6 +197,7 @@ jobs:
           enable-tests: "false"
           informational-project: "true"
           informational-patch: "true"
+          disable-telemetry: "true"
 
   # build is split in 2, only one of them can run at any time
   # this is done to accommodate the build while testing because 'needs' array can't be dynamic
