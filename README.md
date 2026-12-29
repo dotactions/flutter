@@ -203,7 +203,7 @@ jobs:
 
 Runs Flutter static analysis, unit tests, and cross-platform compilation across a specified list of targets. Builds start only after analysis and tests pass; with `build-while-testing: true` they wait for analysis only, which is faster but wastes build minutes when tests fail.
 
-With `coverage-report: true`, tests run with `--coverage`, the Test job uploads a `flutter-coverage` artifact (`lcov.info` with repo-relative paths), and a separate **Coverage report** job (the only job with write permissions, so the code under test never runs next to a write token) posts a coverage PR comment and `flutter` status via [getsentry/coverage-action](https://github.com/getsentry/coverage-action). The report is skipped on PRs from forks, whose token is read-only. Both checks are informational. Generated `*.g.dart` and `*.freezed.dart` files are always excluded.
+With `coverage-report: true`, tests run with `--coverage`, the Test job uploads a `flutter-coverage` artifact (`lcov.info` with repo-relative paths), and a separate **Coverage report** job (the only job with write permissions, so the code under test never runs next to a write token) posts a coverage PR comment and `flutter` status via [getsentry/coverage-action](https://github.com/getsentry/coverage-action). The report is skipped on PRs from forks, whose token is read-only. Both checks are informational unless you set a [coverage gate](#coverage-gate). Generated `*.g.dart` and `*.freezed.dart` files are always excluded.
 
 To tune the report further, add a Codecov-style `.github/coverage.yml` (or `.github/codecov.yml`) to your repository. coverage-action reads it from the checked-out repo:
 
@@ -217,6 +217,25 @@ coverage:
 > `ignore` does not filter source files yet: coverage-action currently applies it only to the search for coverage reports, so those files still count toward the percentage. Add the list now; it takes effect once coverage-action is fixed.
 
 Files that no test imports are missing from `lcov.info` entirely, which pushes the percentage up. To count them, add a test that imports every file under `lib/`.
+
+#### Coverage Gate
+
+By default the coverage report never fails a run. Set a target to turn that check into a gate (`coverage-report: true` is required):
+
+```yaml
+with:
+    coverage-target-project: auto # total coverage, compared with the default branch
+    coverage-threshold-project: "1" # may drop 1 percentage point
+    coverage-target-patch: "70" # of the executable lines a PR changes
+```
+
+- `coverage-target-project` also takes a fixed minimum such as `"75"`. The threshold only works with `auto`.
+- The targets work independently: a check without one only reports.
+- A missed target fails both the **Coverage report** job and its commit status (`codecov/project (flutter)` or `codecov/patch (flutter)`).
+- `auto` passes until the default branch has a completed run of the same workflow with a coverage report, so run it on pushes to that branch too.
+- The project check also runs on pushes, so merging a drop turns the default branch red.
+- PRs from forks skip the report and therefore the gate. GitHub treats a skipped required check as passed.
+- These inputs win over `informational` in `.github/coverage.yml`: without a target, a check only reports whatever that file says.
 
 #### Permissions Required
 
@@ -254,6 +273,9 @@ environment:
 | `push-build-mode`   | Build mode on push/merge (defaults to `"release"`)                          | No       | `""`**  |
 | `concurrency-tests` | Number of concurrent test runners                                           | No       | `4`     |
 | `coverage-report`   | Post coverage PR comment and status                                         | No       | `false` |
+| `coverage-target-project` | Minimum total coverage: a percentage or `auto` ([details](#coverage-gate)); empty only reports | No       | `""`    |
+| `coverage-threshold-project` | Percentage points total coverage may drop with `auto`; empty allows no drop | No       | `""`    |
+| `coverage-target-patch` | Minimum coverage of the lines changed in a PR; empty only reports | No       | `""`    |
 | `verify-generated`  | Fail if `build_runner` output is stale or uncommitted                       | No       | `false` |
 | `build-while-testing` | Start builds after analysis, without waiting for tests                    | No       | `false` |
 | `linux-packages`    | Extra apt packages for the test job and Linux builds ([details](#linux-packages)) | No | `""`    |
@@ -300,6 +322,9 @@ jobs:
             # build-mode: 'release'
 
             # coverage-report: true
+            # coverage-target-project: auto
+            # coverage-threshold-project: "1"
+            # coverage-target-patch: "70"
             # verify-generated: true
             # build-while-testing: ${{ github.event_name == 'pull_request' }}
 ```
