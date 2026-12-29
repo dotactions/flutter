@@ -179,6 +179,9 @@ jobs:
       targets: '["linux"]'
       working-directory: "tests/fixtures"
       coverage-report: true
+      # why: only covers a passing gate, a called workflow that is expected to fail would turn this run red
+      coverage-target-project: "1"
+      coverage-target-patch: "1"
       verify-generated: true
 
   test-ci-coverage:
